@@ -593,10 +593,17 @@ impl Root {
             .into_any_element()
     }
 
-    /// The live picture of the preview modal: 430x242 (module 308229), fed by the same worker as Test Video.
+    /// The live picture of the preview modal: 430x242 (module 308229), fed by the same worker as Test Video. With the
+    /// call's camera on it shows the call's own picture, as the page's preview does.
     pub(in crate::ui) fn camera_preview_box(&self) -> AnyElement {
         let test = self.voice.camera.test.as_ref();
-        let image = test.and_then(|test| test.image.clone());
+        let from_call =
+            self.voice.camera.call_preview && self.call.as_ref().is_some_and(|call| call.camera);
+        let image = if from_call {
+            self.call_camera_image()
+        } else {
+            test.and_then(|test| test.image.clone())
+        };
         let message = test.and_then(|test| test.error.clone());
         div()
             .relative()
